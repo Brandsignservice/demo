@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Selected work — ten concept websites</title>
+<meta name="description" content="Ten concept websites, each with its own identity, built in React and TypeScript: product launches, a hypercar, an architecture studio, a fashion house, an AI platform, luxury travel, banking, healthcare, esports and a music festival." />
+<style>
+  :root { --bg: #0d0d0f; --panel: #17171b; --line: #2a2a31; --text: #f4f3ef; --soft: #b4b2ab; --accent: #f4f3ef; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: 82rem; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 3rem); }
+  .skip { position: absolute; left: -999px; top: 0; background: #fff; color: #000; padding: .7rem 1rem; z-index: 20; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  header.top { padding: clamp(3.5rem, 9vw, 7.5rem) 0 clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); margin: 0; }
+  h1 { font-size: clamp(2.8rem, 8.5vw, 7rem); line-height: .96; letter-spacing: -.035em; font-weight: 650; margin: 1rem 0 0; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--soft); }
+  .lede { max-width: 44rem; margin: 1.6rem 0 0; font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: var(--soft); }
+  .facts { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; margin: 2.2rem 0 0; padding: 0; list-style: none; }
+  .facts b { display: block; font-size: 1.9rem; line-height: 1; letter-spacing: -.02em; }
+  .facts span { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+
+  .filters { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .filters .wrap { display: flex; gap: .5rem; overflow-x: auto; padding-top: .8rem; padding-bottom: .8rem; scrollbar-width: none; }
+  .filters .wrap::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 2.5rem; padding: .3rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--soft); font: inherit; font-size: .95rem; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+  .chip:hover { color: var(--text); border-color: #55555f; }
+  .chip[aria-pressed="true"] { background: var(--text); color: #0d0d0f; border-color: var(--text); }
+  .count { margin: 1.4rem 0 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+
+  .project { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); padding: clamp(2.8rem, 6vw, 5.5rem) 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .project[hidden] { display: none; }
+  @media (min-width: 60rem) {
+    .project { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .project:nth-of-type(even) .shots { order: 2; }
+  }
+  .shots { position: relative; }
+  .shot { display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--accent) 70%, transparent); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .inset { position: absolute; right: -1.2%; bottom: -9%; width: 44%; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .8); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .inset img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .inset.phone { width: 21%; right: 3%; bottom: -8%; border-radius: 16px; }
+  .inset.phone img { aspect-ratio: 390 / 760; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .shots:hover .shot { transform: translateY(-6px); }
+    .shots:hover .inset { transform: translate(-8px, -12px); }
+  }
+  .meta { padding-top: 1rem; }
+  .num { display: inline-flex; align-items: center; gap: .7rem; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); margin: 0; }
+  .num i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--accent); display: inline-block; }
+  h2 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1; letter-spacing: -.03em; font-weight: 650; margin: .8rem 0 0; }
+  .tagline { margin: .5rem 0 0; font-size: 1.2rem; color: var(--accent); }
+  .about { margin: 1.1rem 0 0; color: var(--soft); max-width: 34rem; }
+  .points { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: .45rem; max-width: 34rem; }
+  .points li { padding-left: 1.3rem; position: relative; }
+  .points li::before { content: ""; position: absolute; left: 0; top: .68em; width: .55rem; height: 2px; background: var(--accent); }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.3rem 0 0; padding: 0; list-style: none; }
+  .tags li { font-size: .78rem; letter-spacing: .06em; padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 6px; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0 0; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.9rem; padding: .5rem 1.2rem; border-radius: 999px; border: 1px solid var(--text); text-decoration: none; font-weight: 600; transition: background-color .2s, color .2s, transform .2s; }
+  .btn.primary { background: var(--text); color: #0d0d0f; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary:hover { background: #fff; }
+  .btn:not(.primary):hover { background: var(--text); color: #0d0d0f; }
+
+  footer { padding: clamp(3rem, 6vw, 5rem) 0; color: var(--soft); font-size: .95rem; }
+  footer p { max-width: 46rem; margin: 0 0 .7rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the projects</a>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Selected work · concept builds</p>
+    <h1>Ten websites. <em>Ten different worlds.</em></h1>
+    <p class="lede">Each project is a complete, working front end with its own visual identity, motion language and interactive product: storefronts, dashboards, planners and simulators, built in React and TypeScript.</p>
+    <ul class="facts">
+      <li><b>10</b><span>projects</span></li>
+      <li><b>10</b><span>design systems</span></li>
+      <li><b>5</b><span>interactive apps</span></li>
+      <li><b>0</b><span>templates</span></li>
+    </ul>
+  </div>
+</header>
+
+<div class="filters" role="group" aria-label="Filter the projects">
+  <div class="wrap" id="filters"></div>
+</div>
+
+<main id="work">
+  <div class="wrap">
+    <p class="count" aria-live="polite"><span id="count">10</span> of 10 projects</p>
+    <div id="list"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Every brand shown here is fictional. Products, people, prices, figures and results are demonstration content created for these concepts.</p>
+    <p>Stack across the series: React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion and GSAP. Each project folder has its own README with what was built and how it was verified.</p>
+  </div>
+</footer>
+
+<script>
+  // Where the code lives. Change this once if the folder moves (for example after merging the branch).
+  const CODE = 'https://github.com/Brandsignservice/demo/tree/portfolio-projects/portfolio/';
+  // Add a URL here when a project is deployed and a "Live demo" button appears on its card.
+  const LIVE = {
+    // 'ambertide': 'https://example.com',
+  };
+
+  const PROJECTS = [
+    { id: 'nexora', folder: '01-nexora', name: 'NEXORA', tagline: 'Time. Redefined.', kind: 'Brand experience', accent: '#8fb4ff', inset: 'wide',
+      about: 'A cinematic product experience for a fictional luxury smartwatch, built around the object itself.',
+      points: ['Scroll-driven product story', 'Interactive configurator studio', 'Precise, restrained motion'], tags: ['Product launch', 'Wearables', 'GSAP'] },
+    { id: 'velox', folder: '02-velox', name: 'VELOX', tagline: 'Born to Break Limits.', kind: 'Brand experience', accent: '#ff5a3c', inset: 'wide',
+      about: 'A brand experience for a fictional 1,200 HP hypercar: speed, engineering and a build-your-own studio.',
+      points: ['Cinematic hero and performance figures', 'Car configurator with live pricing', 'Hard, fast transitions'], tags: ['Automotive', 'Configurator', 'GSAP'] },
+    { id: 'atelier', folder: '03-atelier', name: 'ATELIER', tagline: 'Spaces that speak.', kind: 'Brand experience', accent: '#d9c7a8', inset: 'wide',
+      about: 'An editorial website for a fictional architecture and interior design studio.',
+      points: ['Editorial grid and serif typography', 'Project sheets and materials library', 'Quiet, slow reveals'], tags: ['Architecture', 'Editorial', 'Portfolio'] },
+    { id: 'maison-elan', folder: '04-maison-elan', name: 'MAISON ÉLAN', tagline: 'The Language of Luxury', kind: 'Commerce', accent: '#e7d3b0', inset: 'wide',
+      about: 'A fictional Parisian fashion house: an editorial home page and a working boutique.',
+      points: ['Boutique with filters and product pages', 'Bag, wishlist and search', 'Campaign and lookbook storytelling'], tags: ['Fashion', 'E-commerce', 'Storefront'] },
+    { id: 'syntra-ai', folder: '05-syntra-ai', name: 'SYNTRA AI', tagline: 'Intelligence in Motion', kind: 'Platform + app', accent: '#7c8cff', inset: 'wide',
+      about: 'A fictional AI platform company with an animated intelligence core and things to try.',
+      points: ['Animated canvas core', 'Working workspace with analytics', 'Prompt playground (simulated)'], tags: ['AI', 'SaaS', 'Canvas'] },
+    { id: 'aurelia', folder: '06-aurelia', name: 'AURELIA', tagline: 'The World Is Yours', kind: 'Brand experience', accent: '#e0b983', inset: 'wide',
+      about: 'A fictional luxury travel house: an immersive, editorial single page.',
+      points: ['Pinned horizontal destination gallery', 'Themed journeys and property sheets', 'Enquiry flow with validation'], tags: ['Travel', 'Hospitality', 'Editorial'] },
+    { id: 'monvex', folder: '07-monvex', name: 'MONVEX', tagline: 'Banking, Reimagined', kind: 'Platform + app', accent: '#5fe3b1', inset: 'wide',
+      about: 'A digital banking concept: a marketing site and a fully interactive, simulated banking dashboard.',
+      points: ['Accounts, cards, transfers and budgets', 'Hand-built charts', 'One data store shared with the site'], tags: ['Fintech', 'Dashboard', 'Charts'] },
+    { id: 'vitalora', folder: '08-vitalora', name: 'VITALORA', tagline: 'The Future of Healthcare', kind: 'Platform + app', accent: '#5cc9c0', inset: 'wide',
+      about: 'A digital healthcare concept: a calm marketing site and a simulated patient portal.',
+      points: ['Find a specialist and book a visit', 'Records, lab reports and medications', 'Health analytics over 7, 30 and 90 days'], tags: ['Healthcare', 'Patient portal', 'Accessibility'] },
+    { id: 'oblivion', folder: '09-oblivion', name: 'OBLIVION', tagline: 'Enter the next level', kind: 'Platform + app', accent: '#8b47ff', inset: 'wide',
+      about: 'A gaming and esports universe: a cinematic website and an interactive player hub.',
+      points: ['Simulated match center with live-style scoring', 'Leaderboards, brackets and team identities', 'Player hub with achievements'], tags: ['Gaming', 'Esports', 'Simulation'] },
+    { id: 'ambertide', folder: '10-ambertide', name: 'AMBERTIDE', tagline: 'Three days. Four stages. One coast.', kind: 'Commerce', accent: '#ff4a26', inset: 'wide',
+      about: 'A music festival on an invented coast, printed like a gig poster, with a weekend planner.',
+      points: ['Line-up, timetable and illustrated site map', 'Planner with clash detection and calendar export', 'Ticket flow with a demo checkout'], tags: ['Events', 'Ticketing', 'Variable type'] },
+  ];
+
+  const list = document.getElementById('list');
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  list.innerHTML = PROJECTS.map((p, i) => `
+    <article class="project" data-kind="${esc(p.kind)}" style="--accent:${p.accent}" aria-labelledby="h-${p.id}">
+      <div class="shots">
+        <div class="shot"><img src="images/${p.folder}-1.jpg" width="1600" height="1000" alt="${esc(p.name)}: the home page" ${i > 1 ? 'loading="lazy"' : ''} decoding="async" /></div>
+        <div class="inset"><img src="images/${p.folder}-2.jpg" width="900" height="563" alt="${esc(p.name)}: a second view" loading="lazy" decoding="async" /></div>
+      </div>
+      <div class="meta">
+        <p class="num"><i></i>${String(i + 1).padStart(2, '0')} · ${esc(p.kind)}</p>
+        <h2 id="h-${p.id}">${esc(p.name)}</h2>
+        <p class="tagline">${esc(p.tagline)}</p>
+        <p class="about">${esc(p.about)}</p>
+        <ul class="points">${p.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <ul class="tags" aria-label="Topics">${p.tags.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="links">
+          ${LIVE[p.id] ? `<a class="btn primary" href="${esc(LIVE[p.id])}" target="_blank" rel="noopener noreferrer">Live demo<span aria-hidden="true">↗</span></a>` : ''}
+          <a class="btn ${LIVE[p.id] ? '' : 'primary'}" href="${CODE}${p.folder}" target="_blank" rel="noopener noreferrer">View the code<span aria-hidden="true">↗</span></a>
+        </p>
+      </div>
+    </article>`).join('');
+
+  const kinds = ['All', ...new Set(PROJECTS.map((p) => p.kind))];
+  const filters = document.getElementById('filters');
+  filters.innerHTML = kinds.map((k, i) => `<button class="chip" type="button" aria-pressed="${i === 0}" data-kind="${esc(k)}">${esc(k)}${k === 'All' ? '' : ` · ${PROJECTS.filter((p) => p.kind === k).length}`}</button>`).join('');
+  filters.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    filters.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let n = 0;
+    list.querySelectorAll('.project').forEach((el) => { const on = b.dataset.kind === 'All' || el.dataset.kind === b.dataset.kind; el.hidden = !on; if (on) n++; });
+    document.getElementById('count').textContent = n;
+  });
+</script>
+</body>
+</html>
