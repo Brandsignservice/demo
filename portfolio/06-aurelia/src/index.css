@@ -1,0 +1,448 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/figtree/wght.css';
+
+@theme {
+  --color-shell: #fcf8f1;
+  --color-ivory: #f7f1e6;
+  --color-sand: #ebe0cc;
+  --color-dune: #d8c7a8;
+  --color-drift: #8f7c5c;
+  --color-ink: #16262e;
+  --color-ocean: #0c3b54;
+  --color-abyss: #072737;
+  --color-lagoon: #2b7c94;
+  --color-mist: #d7e9ea;
+  --color-sunset: #e9713b;
+  --color-ember: #b3471a;
+  --color-apricot: #f6b98c;
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Figtree Variable', 'Helvetica Neue', Arial, sans-serif;
+
+  --ease-tide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swell: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html.scroll-locked {
+    overflow: hidden;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-sunset);
+    color: var(--color-shell);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sunset);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: inherit;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Page gutter. A utility, so it accepts responsive variants. */
+@utility wrap {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+/* The soft, slightly swollen serif the whole identity hangs on. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 340;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-optical-sizing: auto;
+  line-height: 0.94;
+  letter-spacing: -0.022em;
+  word-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility serif {
+  font-family: var(--font-display);
+  font-weight: 360;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+@utility serif-i {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 330;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+@utility arch {
+  border-radius: 999px 999px 1.75rem 1.75rem;
+}
+@utility soft {
+  border-radius: 2rem;
+}
+
+@layer components {
+  /* Line masks for rising headlines. The padding keeps descenders and italics from being clipped. */
+  .mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.09em 0.14em;
+    margin-block: -0.09em -0.14em;
+    padding-inline: 0.06em;
+    margin-inline: -0.06em;
+  }
+  .mask > * {
+    display: block;
+    will-change: transform;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-sunset);
+    flex: none;
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color 0.45s var(--ease-tide), border-color 0.45s var(--ease-tide), background-color 0.45s var(--ease-tide), transform 0.45s var(--ease-tide);
+  }
+  /* a tide that rises through the button on hover */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--btn-tide, var(--color-ink));
+    transform: translateY(102%);
+    transition: transform 0.6s var(--ease-tide);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn .arrow {
+    transition: transform 0.5s var(--ease-tide);
+  }
+  .btn:hover .arrow {
+    transform: translateX(4px);
+  }
+  .btn-sun {
+    background: var(--color-sunset);
+    color: var(--color-abyss);
+    --btn-tide: var(--color-shell);
+  }
+  .btn-ocean {
+    background: var(--color-ocean);
+    color: var(--color-shell);
+    --btn-tide: var(--color-sunset);
+  }
+  .btn-ocean:hover,
+  .btn-ocean:focus-visible {
+    color: var(--color-abyss);
+  }
+  .btn-line {
+    border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+    --btn-tide: var(--color-ocean);
+  }
+  .btn-line:hover,
+  .btn-line:focus-visible {
+    color: var(--color-shell);
+    border-color: var(--color-ocean);
+  }
+  .btn-glass {
+    border: 1px solid rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    --btn-tide: var(--color-shell);
+  }
+  .btn-glass:hover,
+  .btn-glass:focus-visible {
+    color: var(--color-abyss);
+  }
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.6875rem;
+  }
+
+  /* text links with a line that redraws on hover */
+  .link {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.25rem;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    transition: transform 0.55s var(--ease-tide);
+  }
+  .link:hover::after,
+  .link:focus-visible::after {
+    transform-origin: right;
+    transform: scaleX(0);
+    animation: redraw 0.9s var(--ease-tide) 0.25s forwards;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    font-size: 0.75rem;
+    font-weight: 550;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8rem 1.1rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+    background: var(--color-shell);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+  .field:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ocean);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-lagoon) 28%, transparent);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-ember);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sunset) 22%, transparent);
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.6rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2316262e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.1rem center;
+    background-size: 0.7rem;
+  }
+
+  /* grain of fine paper over photographs and dark panels */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.055;
+    /* plain overlay on purpose: a blend mode here would force every frame of the section to be re-composited */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The mark: the sun comes up once, then dips and returns whenever the logo is hovered. */
+.mark-sun {
+  transition: transform 0.7s var(--ease-tide);
+}
+.mark-rise {
+  animation: sunrise 1.8s var(--ease-tide) 0.9s backwards;
+}
+.logo:hover .mark-sun,
+a:focus-visible .mark-sun {
+  animation: sundip 1.4s var(--ease-swell);
+}
+.logo:hover .mark-wave,
+a:focus-visible .mark-wave {
+  animation: swell 1.4s var(--ease-swell);
+}
+.mark-wave-2 {
+  animation-delay: 0.12s !important;
+}
+@keyframes sunrise {
+  from {
+    transform: translateY(13px);
+  }
+}
+@keyframes sundip {
+  40% {
+    transform: translateY(13px);
+  }
+}
+@keyframes swell {
+  50% {
+    transform: translateX(2.5px);
+  }
+}
+@keyframes redraw {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(1.1rem);
+    opacity: 0;
+  }
+  61% {
+    transform: translateY(-0.2rem);
+    opacity: 0;
+  }
+}
+@keyframes haze {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(4%, -2%, 0) scale(1.08);
+    opacity: 0.85;
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2.5rem, 0);
+  }
+}
+@keyframes morph {
+  0%,
+  100% {
+    border-radius: 58% 42% 55% 45% / 46% 54% 46% 54%;
+  }
+  50% {
+    border-radius: 44% 56% 42% 58% / 56% 44% 58% 42%;
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

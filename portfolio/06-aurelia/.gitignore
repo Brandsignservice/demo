@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.tsbuildinfo
+
+# photographic originals; the optimised files in public/images are what the site serves
+art/raw
+
+# delivery extras
+screens
+deliverables

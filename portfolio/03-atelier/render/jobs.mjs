@@ -1,0 +1,21 @@
+/** Final renders for the site. `npm run render -- --all` (or `--missing`). */
+export const JOBS = [
+  { scene: 'hero', w: 1920, h: 1080, spp: 25, small: 960 },
+  { scene: 'aurelia', w: 1500, h: 1000, spp: 25, small: 750 },
+  { scene: 'silent', w: 1200, h: 1500, spp: 25, small: 600 },
+  { scene: 'urban', w: 1200, h: 1500, spp: 36, small: 600 },
+  { scene: 'verde', w: 1500, h: 1000, spp: 25, small: 750 },
+  { scene: 'monolith', w: 1200, h: 1500, spp: 25, small: 600 },
+  { scene: 'horizon', w: 1500, h: 1000, spp: 36, small: 750 },
+  { scene: 'featured-wide', w: 2100, h: 900, spp: 25, small: 1050 },
+  { scene: 'featured-living', w: 1500, h: 1000, spp: 36, small: 750 },
+  { scene: 'featured-stair', w: 1200, h: 1500, spp: 36, small: 600 },
+  { scene: 'philosophy', w: 1200, h: 1600, spp: 49, small: 600 },
+  { scene: 'studio', w: 1200, h: 1500, spp: 36, small: 600 },
+  { scene: 'mat-stone', w: 1100, h: 1375, spp: 25, small: 550 },
+  { scene: 'mat-wood', w: 1100, h: 1375, spp: 36, small: 550 },
+  { scene: 'mat-concrete', w: 1100, h: 1375, spp: 25, small: 550 },
+  { scene: 'mat-glass', w: 1100, h: 1375, spp: 36, small: 550 },
+  { scene: 'mat-detail', w: 1100, h: 1375, spp: 36, small: 550 },
+  { scene: 'contact', w: 1200, h: 1500, spp: 36, small: 600 },
+];

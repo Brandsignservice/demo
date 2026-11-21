@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f9f6f0;
+  --color-ivory: #f3eee4;
+  --color-cream: #e9e2d3;
+  --color-sand: #d8cfbd;
+  --color-stone: #8f887c;
+  --color-ink: #45413b;
+  --color-charcoal: #23211e;
+  --color-night: #171614;
+  --color-bronze: #96754a;
+  --color-bronze-deep: #7a5d38;
+  --color-olive: #6c6b48;
+
+  --font-serif: 'Cormorant', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Jost Variable', 'Futura', 'Century Gothic', 'Helvetica Neue', Arial, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  :root {
+    --pad: clamp(1.25rem, 4.4vw, 5rem);
+    --rule: rgba(35, 33, 30, 0.16);
+    color-scheme: light;
+  }
+  html {
+    overflow-x: clip;
+    background: var(--color-ivory);
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  html.scroll-locked,
+  html.scroll-locked body {
+    overflow: hidden;
+  }
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  ::selection {
+    background: var(--color-charcoal);
+    color: var(--color-ivory);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-bronze);
+    outline-offset: 5px;
+  }
+  button {
+    cursor: pointer;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .frame {
+    width: 100%;
+    max-width: 112rem;
+    margin-inline: auto;
+    padding-inline: var(--pad);
+  }
+
+  /* small tracked caption — the sans voice */
+  .caption {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  /* the serif voice */
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+  }
+  .display-caps {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
+
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .line-mask > span {
+    display: block;
+    will-change: transform;
+  }
+
+  .rule {
+    height: 1px;
+    width: 100%;
+    background: var(--rule);
+  }
+
+  /* text link with a line that redraws itself on hover */
+  .link {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0.3em;
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    transition: transform 0.9s var(--ease-soft);
+  }
+  .link:hover::after,
+  .link:focus-visible::after {
+    animation: redraw 1.1s var(--ease-soft);
+  }
+
+  .field {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    padding: 0.9rem 0;
+    font: inherit;
+    font-size: 1.0625rem;
+    color: var(--color-charcoal);
+    border-radius: 0;
+    transition: border-color 0.5s var(--ease-soft);
+  }
+  .field::placeholder {
+    color: var(--color-stone);
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--color-charcoal);
+  }
+  .field[aria-invalid='true'] {
+    border-bottom-color: #a04a32;
+  }
+}
+
+@layer utilities {
+  .h-screen-safe {
+    height: 100vh;
+    height: 100svh;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+@keyframes redraw {
+  0% { transform: scaleX(1); transform-origin: right; }
+  45% { transform: scaleX(0); transform-origin: right; }
+  46% { transform: scaleX(0); transform-origin: left; }
+  100% { transform: scaleX(1); transform-origin: left; }
+}
+@keyframes drop {
+  0% { transform: translateY(-100%); }
+  70%, 100% { transform: translateY(100%); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

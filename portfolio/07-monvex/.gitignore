@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.tsbuildinfo
+
+
+# delivery extras
+screens
+deliverables
+
+# delivery extras
+screens
+deliverables

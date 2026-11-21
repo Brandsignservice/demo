@@ -1,0 +1,412 @@
+// Desktop walk-through of the patient portal. usage: node tests/portal.desktop.mjs [base]
+import { open, OUT } from './lib.mjs';
+const base = process.argv[2] ?? 'http://localhost:4180';
+const t = await open();
+const { page, ok, wait, text, sr, count, dialog, overflow, state, fresh } = t;
+const nav = async (label) => { await page.locator(`aside nav a:has-text("${label}")`).click(); await wait(800); };
+const unread = async () => ((await count('[data-testid="unread"]')) ? Number(await text('[data-testid="unread"]')) : 0);
+const vital = async (i) => (await page.locator('[data-testid="vital"]').nth(i).innerText()).replace(/\s+/g, ' ');
+
+/* ------------------------------------------------------------- overview */
+await fresh(base, '/portal');
+ok('overview: greeting uses the preferred name', (await text('[data-testid="page-title"]')) === 'Good morning, Jordan.', await text('[data-testid="page-title"]'));
+ok('overview: document title', (await page.title()) === 'Overview · Vitalora patient portal (demo)', await page.title());
+ok('overview: four vitals', (await count('[data-testid="vital"]')) === 4);
+ok('overview: wellness index 53', /Wellness index 53 of 100/.test(await vital(0)), await vital(0));
+ok('overview: resting heart rate 62', /Resting heart rate 62 bpm/.test(await vital(1)), await vital(1));
+ok('overview: sleep 7h 35m', /Sleep last night 7h 35m/.test(await vital(2)), await vital(2));
+ok('overview: steps 3,430', /Steps today 3,430/.test(await vital(3)), await vital(3));
+const nv = (await text('[data-testid="next-visit"]')).replace(/\s+/g, ' ');
+ok('overview: next visit is Dr. Marlowe, Mon 23 Nov, 10:30 am, video', /Dr\. Elena Marlowe/.test(nv) && /Mon 23 Nov/.test(nv) && /10:30 am/.test(nv) && /Video/.test(nv) && /in 3 days/.test(nv), nv);
+ok('overview: the visit after it is listed', /Then: Dr\. Priya Raman, Tuesday 1 December at 2:00 pm/.test(nv), nv);
+ok('overview: three unread notifications', (await unread()) === 3);
+ok('overview: sidebar badges (2 visits, 3 records, 2 labs)', /Appointments\s*2/.test(await text('aside nav')) && /Medical records\s*3/.test(await text('aside nav')) && /Lab reports\s*2/.test(await text('aside nav')), (await text('aside nav')).replace(/\s+/g, ' '));
+ok('overview: demo labelling visible', /Demo portal · sample data/.test(await text('aside')) && /simulated sample data/.test(await text('main')));
+ok('overview: no horizontal overflow', (await overflow()) === 0);
+await page.screenshot({ path: `${OUT}/t-overview.png` });
+
+// reminders
+ok('reminders: 2 of 4 taken', (await text('[data-testid="doses-taken"]')) === '2/4', await text('[data-testid="doses-taken"]'));
+await page.click('[data-testid="dose"][data-med="med-3"] [role="checkbox"]');
+await wait(500);
+ok('reminders: ticking a dose updates the ring', (await text('[data-testid="doses-taken"]')) === '3/4' && (await page.getAttribute('[data-testid="dose"][data-med="med-3"]', 'data-state')) === 'taken');
+await page.click('[data-testid="dose"][data-med="med-3"] [role="checkbox"]');
+await wait(400);
+ok('reminders: unticking restores it', (await text('[data-testid="doses-taken"]')) === '2/4');
+
+// goals
+ok('goals: 1 of 5 complete at the start', (await text('[data-testid="goals-done"]')) === '1/5', await text('[data-testid="goals-done"]'));
+for (let i = 0; i < 4; i++) { await page.click('[data-goal="water"] button[aria-label="Add a glass"]'); await wait(220); }
+await wait(600);
+ok('goals: four glasses complete the water goal', (await page.getAttribute('[data-goal="water"]', 'data-done')) === 'true' && /8 of 8 glasses/.test(await text('[data-goal="water"]')), await text('[data-goal="water"]'));
+ok('goals: ring shows 2 of 5', (await text('[data-testid="goals-done"]')) === '2/5');
+ok('goals: a toast announces it', /Water goal reached/.test(await text('[role="status"][aria-live="polite"]')));
+ok('goals: one new notification', (await unread()) === 4);
+ok('goals: the wellness index moved', /Wellness index (5[4-9]|[6-9]\d) of 100/.test(await vital(0)), await vital(0));
+
+// privacy
+await page.click('button[aria-label="Hide health values"]');
+await wait(500);
+ok('privacy: vitals are masked', /Wellness index ••• of 100/.test(await vital(0)) && /Steps today •••/.test(await vital(3)) && (await count('.veil')) >= 2, await vital(0));
+ok('privacy: the toggle reports its state', (await page.getAttribute('button[aria-label="Hide health values"]', 'aria-pressed')) === 'true');
+await nav('Health activity');
+ok('privacy: health charts wait behind a notice', (await count('[data-testid="health-hidden"]')) === 1 && (await count('[data-testid="analytics"]')) === 0);
+await page.click('button:has-text("Show health values")');
+await wait(600);
+ok('privacy: values come back', (await count('[data-testid="analytics"]')) === 1 && (await page.getAttribute('button[aria-label="Hide health values"]', 'aria-pressed')) === 'false');
+
+/* ---------------------------------------------------------- notifications */
+await fresh(base, '/portal');
+await page.click('[data-testid="bell"]');
+await wait(700);
+ok('notifications: panel opens with five items', (await dialog().getAttribute('aria-label')) === 'Notifications' && (await count('[data-testid="notices"] > li')) === 5);
+ok('notifications: focus moves into the panel', await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')));
+await dialog().locator('[role="radio"]:has-text("Unread")').click();
+await wait(500);
+ok('notifications: unread filter shows three', (await count('[data-testid="notices"] > li')) === 3);
+await dialog().locator('button[aria-label^="Dismiss: Evening reminder set"]').click();
+await wait(600);
+ok('notifications: dismissing removes one', (await count('[data-testid="notices"] > li')) === 2 && (await unread()) === 2);
+await dialog().locator('li:has-text("Your lipid panel is ready") button').first().click();
+await wait(1100);
+ok('notifications: opening one goes to its page and closes the panel', (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'labs' && (await count('[role="dialog"]')) === 0 && (await unread()) === 1);
+await page.click('[data-testid="bell"]');
+await wait(600);
+await dialog().locator('button:has-text("Mark all read")').click();
+await wait(500);
+ok('notifications: mark all read clears the badge', (await unread()) === 0 && (await dialog().locator('button:has-text("Mark all read")').isDisabled()));
+await dialog().locator('[role="radio"]:has-text("Unread")').click();
+await wait(400);
+ok('notifications: empty state when nothing is unread', /all caught up/.test(await dialog().innerText()));
+await page.keyboard.press('Escape');
+await wait(700);
+ok('notifications: Escape closes and returns focus to the bell', (await count('[role="dialog"]')) === 0 && (await page.evaluate(() => document.activeElement?.getAttribute('data-testid'))) === 'bell');
+
+/* ------------------------------------------------------------ appointments */
+await fresh(base, '/portal');
+await page.click('[data-testid="next-visit"] button:has-text("Reschedule")');
+await wait(1200);
+ok('reschedule: the overview button opens the dialog on the appointments page', (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'appointments' && (await count('[data-testid="reschedule"]')) === 1);
+await dialog().locator('button:has-text("Confirm new time")').click();
+await wait(300);
+ok('reschedule: asks for a date or time before confirming', /Choose a new (date|time)\./.test(await dialog().locator('[role="alert"]').innerText()));
+const dateBtn = dialog().locator('[data-date]:not([disabled])').nth(2);
+const newDate = await dateBtn.getAttribute('data-date');
+await dateBtn.click();
+await wait(400);
+ok('reschedule: choosing a date lists its times', (await dialog().locator('[data-time]').count()) > 0);
+const timeBtn = dialog().locator('[data-time]').first();
+const newTime = await timeBtn.getAttribute('data-time');
+await timeBtn.click();
+await dialog().locator('button:has-text("Confirm new time")').click();
+await wait(900);
+const row1 = page.locator('[data-testid="appointment"][data-id="apt-1"]');
+ok('reschedule: the visit shows its new date and time', (await count('[role="dialog"]')) === 0 && (await row1.getAttribute('data-date')) === newDate && (await row1.getAttribute('data-time')) === newTime, `${newDate} ${newTime}`);
+ok('reschedule: saved, with a notification', (await state()).appointments.find((a) => a.id === 'apt-1').date === newDate && (await unread()) === 4);
+ok('appointments: two upcoming', (await count('[data-testid="appointment"]')) === 2);
+
+// calendar
+ok('calendar: two marked days', (await count('button[data-day]')) === 2);
+const dayBtn = page.locator('button[data-day]').last();
+await dayBtn.click();
+await wait(600);
+ok('calendar: choosing a day focuses the list on it', (await count('[data-testid="appointment"]')) === 1 && (await dayBtn.getAttribute('aria-pressed')) === 'true');
+await page.click('button:has-text("Show all upcoming visits")');
+await wait(600);
+ok('calendar: the filter can be cleared', (await count('[data-testid="appointment"]')) === 2);
+
+// cancel
+await page.locator('[data-testid="appointment"][data-id="apt-2"] button:has-text("Cancel")').click();
+await wait(600);
+ok('cancel: asks first', (await count('[data-testid="cancel-confirm"]')) === 1 && /Dr\. Priya Raman/.test(await dialog().innerText()));
+await dialog().locator('button:has-text("Keep the visit")').click();
+await wait(600);
+ok('cancel: keeping the visit changes nothing', (await count('[data-testid="appointment"]')) === 2);
+await page.locator('[data-testid="appointment"][data-id="apt-2"] button:has-text("Cancel")').click();
+await wait(500);
+await dialog().locator('button:has-text("Cancel visit")').click();
+await wait(900);
+ok('cancel: the visit leaves the upcoming list', (await count('[data-testid="appointment"]')) === 1 && /Upcoming · 1/.test(await text('[role="radiogroup"][aria-label="Which visits"]')));
+await page.click('[role="radio"]:has-text("Past")');
+await wait(700);
+ok('cancel: it is listed under past as cancelled', (await count('[data-testid="appointment"]')) === 4 && (await page.getAttribute('[data-testid="appointment"][data-id="apt-2"]', 'data-status')) === 'cancelled');
+await page.screenshot({ path: `${OUT}/t-past.png` });
+
+// past visits
+await page.locator('[data-testid="appointment"][data-id="apt-3"] button:has-text("View summary")').click();
+await wait(1300);
+ok('past: "View summary" opens the linked record', (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'records' && /Annual check-in summary/.test(await text('[data-testid="record-detail"]')));
+await page.keyboard.press('Escape');
+await wait(600);
+await nav('Appointments');
+await page.click('[role="radio"]:has-text("Past")');
+await wait(600);
+await page.locator('[data-testid="appointment"][data-id="apt-4"] button:has-text("Book again")').click();
+await wait(800);
+ok('past: "Book again" starts a booking with that professional', (await dialog().locator('[data-testid="booking"]').getAttribute('data-step')) === '1' && /How would you like to meet Dr\. Ingrid Solberg/.test(await dialog().innerText()));
+await page.keyboard.press('Escape');
+await wait(600);
+
+// booking from the portal
+await page.click('header button:has-text("Book a visit")');
+await wait(700);
+ok('booking: opens at step one', (await dialog().locator('[data-testid="booking"]').getAttribute('data-step')) === '0');
+await dialog().locator('button:has-text("Continue")').click();
+await wait(300);
+ok('booking: needs a specialist first', /Choose a specialist/.test(await dialog().locator('[role="alert"]').innerText()));
+await dialog().locator('[role="radio"]:has-text("Dr. Kwame Asante")').click();
+await dialog().locator('button:has-text("Continue")').click();
+await wait(600);
+await dialog().locator('[role="radio"]:has-text("Phone call")').click();
+await dialog().locator('button:has-text("Continue")').click();
+await wait(600);
+const bDate = dialog().locator('[data-date]:not([disabled])').nth(1);
+const bookedDate = await bDate.getAttribute('data-date');
+await bDate.click();
+await wait(400);
+const bTime = dialog().locator('[data-time]').nth(1);
+const bookedTime = await bTime.getAttribute('data-time');
+await bTime.click();
+await dialog().locator('button:has-text("Continue")').click();
+await wait(600);
+await dialog().locator('button:has-text("Send request")').click();
+await wait(400);
+ok('booking: empty details show three messages and focus the first field', (await dialog().locator('[role="alert"]').count()) === 3 && (await page.evaluate(() => document.activeElement?.getAttribute('name'))) === 'name');
+await dialog().locator('input[name="name"]').fill('Alex Sample');
+await dialog().locator('input[name="email"]').fill('alex@example');
+await wait(200);
+ok('booking: a malformed email is explained', /missing an @ or a domain/.test(await dialog().innerText()));
+await dialog().locator('input[name="email"]').fill('alex@example.com');
+await dialog().locator('input[name="consent"]').check();
+await dialog().locator('button:has-text("Send request")').click();
+await wait(900);
+ok('booking: confirmation with a reference', (await dialog().locator('[data-testid="booking-done"]').count()) === 1 && /^VT-\d{4}$/.test(await dialog().locator('[data-testid="booking-ref"]').innerText()) && /no clinic was contacted/.test(await dialog().innerText()));
+const saved = await state();
+const made = saved.appointments[saved.appointments.length - 1];
+ok('booking: only the visit is stored, never the contact details', made.doctorId === 'dr-asante' && made.date === bookedDate && made.time === bookedTime && made.type === 'phone' && made.status === 'requested' && !JSON.stringify(saved).includes('Alex Sample') && !JSON.stringify(saved).includes('alex@example.com'));
+await dialog().locator('button:has-text("See your appointments")').click();
+await wait(1000);
+ok('booking: the request appears under upcoming as "Requested"', (await count(`[data-testid="appointment"][data-status="requested"][data-date="${bookedDate}"]`)) === 1 && (await count('[role="dialog"]')) === 0);
+await page.screenshot({ path: `${OUT}/t-appointments.png` });
+
+/* ----------------------------------------------------------------- records */
+await fresh(base, '/portal/records');
+ok('records: nine documents', (await text('[data-testid="record-count"]')) === '9' && (await count('[data-testid="records"] > li')) === 9);
+await page.fill('#record-search', 'knee');
+await wait(600);
+ok('records: search by keyword', (await count('[data-testid="records"] > li')) === 2, String(await count('[data-testid="records"] > li')));
+await page.fill('#record-search', 'solberg');
+await wait(600);
+ok('records: search by professional', (await count('[data-testid="records"] > li')) === 1 && /Results review notes/.test(await text('[data-testid="records"]')));
+await page.fill('#record-search', 'zzzz');
+await wait(600);
+ok('records: empty state', /No records match/.test(await text('main')) && (await text('[data-testid="record-count"]')) === '0');
+await page.click('button:has-text("Clear search and filters")');
+await wait(600);
+ok('records: clearing brings them back', (await count('[data-testid="records"] > li')) === 9);
+await page.click('[role="radio"]:has-text("Immunisation")');
+await wait(600);
+ok('records: filter by kind', (await count('[data-testid="records"] > li')) === 2);
+await page.click('[role="radio"]:has-text("All records")');
+await wait(500);
+const firstNewest = await page.locator('[data-testid="records"] > li').first().innerText();
+await page.click('button:has-text("Newest first")');
+await wait(700);
+ok('records: sorting flips the order', /Childhood immunisation history/.test(await page.locator('[data-testid="records"] > li').first().innerText()) && /Annual check-in summary|Supplement plan/.test(firstNewest));
+await page.click('button:has-text("Oldest first")');
+await wait(500);
+await page.click('[data-record="rec-2"]');
+await wait(800);
+ok('records: a document opens in a panel', /Supplement plan/.test(await text('[data-testid="record-detail"]')) && /Dr\. Kwame Asante/.test(await text('[data-testid="record-detail"]')));
+ok('records: opening marks it as seen', (await state()).viewedRecords.includes('rec-2') && /Medical records\s*2/.test(await text('aside nav')));
+const dl = page.waitForEvent('download');
+await dialog().locator('button:has-text("Download sample")').click();
+const file = await dl;
+ok('records: the sample downloads as a text file', file.suggestedFilename() === 'vitalora-sample-supplement-plan.txt', file.suggestedFilename());
+const body = await (await import('node:fs/promises')).readFile(await file.path(), 'utf8');
+ok('records: the file says it is not a medical record', /SAMPLE DOCUMENT/.test(body) && /not a medical record/.test(body));
+await page.keyboard.press('Escape');
+await wait(700);
+ok('records: Escape closes and focus returns to the row', (await count('[role="dialog"]')) === 0 && (await page.evaluate(() => document.activeElement?.getAttribute('data-record'))) === 'rec-2');
+ok('records: the "New" tag is gone from the opened row', !/New/.test(await text('[data-record="rec-2"]')));
+
+/* -------------------------------------------------------------------- labs */
+await fresh(base, '/portal/labs');
+ok('labs: 4 reports, 2 to review, 1 pending', (await text('[data-testid="labs-reports"]')) === '4' && (await text('[data-testid="labs-to-review"]')) === '2' && (await text('[data-testid="labs-pending"]')) === '1');
+ok('labs: the newest finished report is open beside the list', (await page.getAttribute('[data-testid="lab-detail"]', 'data-lab')) === 'lab-1' && (await count('[data-testid="markers"] > li')) === 4);
+ok('labs: summary counts the values in range', /3 of 4/.test(await text('[data-testid="lab-summary"]')) && (await count('[data-testid="markers"] > li[data-in-range="false"]')) === 1);
+ok('labs: wording stays descriptive', /Outside sample range/.test(await text('[data-testid="lab-detail"]')) && /not an interpretation or a diagnosis/.test(await text('[data-testid="lab-detail"]')));
+await page.click('[data-testid="lab-review"]');
+await wait(500);
+ok('labs: marking as reviewed updates the counts', (await text('[data-testid="labs-to-review"]')) === '1' && (await page.getAttribute('[data-testid="lab-review"]', 'aria-pressed')) === 'true' && /Reviewed/.test(await text('[data-lab="lab-1"]')) && /Lab reports\s*1/.test(await text('aside nav')));
+await page.click('[data-testid="lab-review"]');
+await wait(500);
+ok('labs: and can be undone', (await text('[data-testid="labs-to-review"]')) === '2');
+await page.click('[data-testid="labs"] [data-lab="lab-5"]');
+await wait(600);
+ok('labs: a pending report shows its progress', /Pending/.test(await text('[data-testid="lab-detail"]')) && /Being processed/.test(await text('[data-testid="lab-detail"]')) && /Expected on Sun 22 Nov/.test(await text('[data-testid="lab-detail"]')), await text('[data-testid="lab-detail"]'));
+await page.click('[data-testid="labs"] [data-lab="lab-2"]');
+await wait(600);
+ok('labs: switching report', /Complete blood count/.test(await text('[data-testid="lab-detail"]')) && (await count('[data-testid="markers"] > li')) === 5 && /5 of 5/.test(await text('[data-testid="lab-summary"]')));
+const dl2 = page.waitForEvent('download');
+await page.click('[data-testid="lab-detail"] button:has-text("Download sample")');
+ok('labs: the sample report downloads', (await dl2).suggestedFilename() === 'vitalora-sample-complete-blood-count.txt');
+await page.click('[data-testid="lab-detail"] button:has-text("Discuss with")');
+await wait(800);
+ok('labs: "Discuss with" starts a booking with that professional', /How would you like to meet Dr\. Kwame Asante/.test(await dialog().innerText()));
+await page.keyboard.press('Escape');
+await wait(600);
+await page.screenshot({ path: `${OUT}/t-labs.png` });
+
+/* ------------------------------------------------------------------ health */
+await fresh(base, '/portal/health');
+const figures = async () => [await sr('avg-steps'), await text('[data-testid="avg-sleep"]'), await sr('avg-hr'), await sr('wellness-index')].join(' | ');
+ok('health: 7 days — 6,953 steps, 7h 15m, 62 bpm, index 84', (await figures()) === '6,953 | 7h 15m | 62 | 84', await figures());
+await page.click('[role="radiogroup"][aria-label="Time period"] [role="radio"]:has-text("30 days")');
+await wait(900);
+ok('health: 30 days — 7,005 steps, 7h 12m, 62 bpm, index 83', (await figures()) === '7,005 | 7h 12m | 62 | 83' && (await page.getAttribute('[data-testid="analytics"]', 'data-period')) === '30', await figures());
+await page.click('[role="radiogroup"][aria-label="Time period"] [role="radio"]:has-text("90 days")');
+await wait(900);
+ok('health: 90 days — 6,689 steps, 7h 08m, 64 bpm, index 81', (await figures()) === '6,689 | 7h 08m | 64 | 81', await figures());
+ok('health: the 90-day activity chart draws 13 weekly bars', (await page.locator('section[aria-label="Activity"] svg rect').count()) === 13);
+await page.screenshot({ path: `${OUT}/t-health90.png`, fullPage: true });
+await page.click('[role="radiogroup"][aria-label="Time period"] [role="radio"]:has-text("7 days")');
+await wait(900);
+ok('health: back to 7 days draws 7 bars', (await page.locator('section[aria-label="Activity"] svg rect').count()) === 7);
+// keyboard reading of a chart
+const chart = page.locator('section[aria-label="Activity"] [role="group"][tabindex="0"]');
+await chart.focus();
+await page.keyboard.press('ArrowLeft');
+await wait(250);
+const live1 = await chart.locator('[aria-live]').innerText();
+await page.keyboard.press('ArrowLeft');
+await wait(250);
+const live2 = await chart.locator('[aria-live]').innerText();
+ok('health: arrow keys read the chart value by value', /Fri 20 Nov: [\d,]+ steps/.test(live1) && /Thu 19 Nov: [\d,]+ steps/.test(live2), `${live1} / ${live2}`);
+await page.keyboard.press('Escape');
+// pointer
+const box = await chart.boundingBox();
+await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+await wait(300);
+ok('health: hovering shows a tooltip', (await chart.locator('.pointer-events-none.absolute').count()) === 1 && /Goal/.test(await chart.innerText()));
+await page.mouse.move(5, 5);
+// log goals here
+const idx0 = Number(await text('[data-testid="today-index"]'));
+await page.click('[data-goal="steps"] button[aria-label="Log a 15-minute walk"]');
+await wait(700);
+const idx1 = Number(await text('[data-testid="today-index"]'));
+ok('health: logging a walk adds 1,500 steps and lifts today’s index', /4,930 of 8,000/.test(await text('[data-goal="steps"]')) && idx1 > idx0, `${idx0} → ${idx1}`);
+ok('health: the per-goal breakdown is listed', (await count('[data-testid="goals-by-goal"] > li')) === 5);
+ok('health: no horizontal overflow', (await overflow()) === 0);
+
+/* ------------------------------------------------------------- medications */
+await fresh(base, '/portal/medications');
+ok('medications: 2 of 4 taken', (await text('[data-testid="taken-line"]')) === '2 of 4 taken');
+const rate0 = await text('[data-testid="week-rate"]');
+await page.click('[data-testid="dose"][data-med="med-4"] [role="checkbox"]');
+await wait(600);
+ok('medications: ticking updates today and the week', (await text('[data-testid="taken-line"]')) === '3 of 4 taken' && (await text('[data-testid="week-rate"]')) !== rate0, `${rate0} → ${await text('[data-testid="week-rate"]')}`);
+await page.locator('[data-testid="dose"][data-med="med-3"] button:has-text("Skip")').click();
+await wait(400);
+ok('medications: a dose can be skipped and undone', (await page.getAttribute('[data-testid="dose"][data-med="med-3"]', 'data-state')) === 'skipped' && /skipped/.test(await text('[data-testid="dose"][data-med="med-3"]')));
+await page.locator('[data-testid="dose"][data-med="med-3"] button:has-text("Undo")').click();
+await wait(400);
+ok('medications: undo restores it', (await page.getAttribute('[data-testid="dose"][data-med="med-3"]', 'data-state')) === 'due');
+await page.locator('[data-testid="medications"] [data-med="med-1"] [role="switch"]').click();
+await wait(400);
+ok('medications: reminders can be paused', (await page.locator('[data-testid="medications"] [data-med="med-1"] [role="switch"]').getAttribute('aria-checked')) === 'false' && /Reminder paused/.test(await text('[data-testid="medications"] [data-med="med-1"]')));
+await page.click('button[aria-label="Remove Omega-3"]');
+await wait(300);
+await page.locator('[data-testid="medications"] [data-med="med-2"] button:has-text("Keep")').click();
+await wait(300);
+ok('medications: remove asks first', (await count('[data-testid="medications"] > li')) === 4);
+await page.click('button[aria-label="Remove Omega-3"]');
+await page.locator('[data-testid="medications"] [data-med="med-2"] button:has-text("Remove")').click();
+await wait(800);
+ok('medications: removing updates the list and today', (await count('[data-testid="medications"] > li')) === 3 && (await text('[data-testid="taken-line"]')) === '2 of 3 taken', await text('[data-testid="taken-line"]'));
+await page.click('section[aria-label="Your reminders"] button:has-text("Add")');
+await wait(600);
+await dialog().locator('button[type="submit"]').click();
+await wait(300);
+ok('medications: the form explains what is missing', (await dialog().locator('[role="alert"]').count()) === 2 && (await page.evaluate(() => document.activeElement?.getAttribute('name'))) === 'name');
+await dialog().locator('input[name="name"]').fill('Vitamin C');
+await dialog().locator('input[name="dose"]').fill('1 tablet');
+await dialog().locator('input[name="time"]').fill('07:15');
+await dialog().locator('[role="radio"]:has-text("Weekdays")').click();
+await dialog().locator('button[type="submit"]').click();
+await wait(900);
+ok('medications: a new reminder joins the list and today’s checklist', (await count('[data-testid="medications"] > li')) === 4 && /Vitamin C/.test(await page.locator('[data-testid="medications"] > li').first().innerText()) && /7:15 am · weekdays/.test(await page.locator('[data-testid="medications"] > li').first().innerText()) && (await text('[data-testid="taken-line"]')) === '2 of 4 taken');
+await page.screenshot({ path: `${OUT}/t-meds.png`, fullPage: true });
+
+/* ----------------------------------------------------------------- profile */
+await fresh(base, '/portal/profile');
+const save = page.locator('[data-testid="profile-form"] button[type="submit"]');
+ok('profile: nothing to save at first', await save.isDisabled());
+await page.fill('input[name="preferred"]', 'Jo');
+await page.fill('input[name="name"]', 'Jo Rivers');
+await page.fill('input[name="email"]', 'jo.rivers');
+ok('profile: save becomes available', await save.isEnabled());
+await save.click();
+await wait(400);
+ok('profile: a malformed email is explained and focused', /missing an @ or a domain/.test(await text('[data-testid="profile-form"]')) && (await page.evaluate(() => document.activeElement?.getAttribute('name'))) === 'email');
+await page.fill('input[name="email"]', 'jo.rivers@example.com');
+await page.fill('input[name="phone"]', '12');
+await wait(200);
+ok('profile: a short phone number is explained', /at least seven digits/.test(await text('[data-testid="profile-form"]')));
+await page.fill('input[name="phone"]', '');
+await page.selectOption('select[name="language"]', 'Español');
+await save.click();
+await wait(700);
+ok('profile: saved, with the name and initials updated', (await text('[data-testid="profile-name"]')) === 'Jo Rivers' && (await text('header a[href="/portal/profile"]')) === 'JR' && (await state()).profile.language === 'Español' && (await save.isDisabled()));
+await page.fill('input[name="preferred"]', 'Someone else');
+await page.click('button:has-text("Discard changes")');
+ok('profile: discard restores the saved value', (await page.inputValue('input[name="preferred"]')) === 'Jo');
+await page.locator('[role="switch"][aria-label="Larger text"]').click();
+await wait(400);
+ok('profile: larger text scales the whole portal', (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === '18px' && (await overflow()) === 0);
+await page.screenshot({ path: `${OUT}/t-large.png` });
+await page.locator('[role="switch"][aria-label="Wellness tips"]').click();
+await page.reload();
+await wait(1500);
+ok('profile: everything survives a reload', (await text('[data-testid="profile-name"]')) === 'Jo Rivers' && (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === '18px' && (await page.locator('[role="switch"][aria-label="Wellness tips"]').getAttribute('aria-checked')) === 'true');
+await nav('Overview');
+ok('profile: the greeting uses the new preferred name', (await text('[data-testid="page-title"]')) === 'Good morning, Jo.');
+await page.click('aside a:has-text("Back to website")');
+await wait(1800);
+ok('profile: larger text is switched off outside the portal', (await page.evaluate(() => location.pathname)) === '/' && (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === '16px');
+await page.goBack();
+await wait(1500);
+await nav('Profile & settings');
+await page.click('button:has-text("Reset demo data")');
+await wait(500);
+await page.click('[data-testid="reset-confirm"]');
+await wait(800);
+ok('profile: reset restores the sample patient', (await text('[data-testid="profile-name"]')) === 'Jordan Avery' && (await page.inputValue('input[name="preferred"]')) === 'Jordan' && (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === '16px' && (await state()).prefs.wellnessTips === false);
+
+/* -------------------------------------------------------------- navigation */
+await fresh(base, '/portal');
+for (const [label, pageId, title] of [['Appointments', 'appointments', 'Appointments'], ['Medical records', 'records', 'Medical records'], ['Lab reports', 'labs', 'Lab reports'], ['Health activity', 'health', 'Health activity'], ['Medications', 'medications', 'Medications'], ['Profile & settings', 'profile', 'Profile & settings']]) {
+  await nav(label);
+  ok(`navigation: ${label}`, (await page.getAttribute('[data-testid="portal"]', 'data-page')) === pageId && (await text('[data-testid="page-title"]')) === title && (await page.locator('aside nav a[aria-current="page"]').innerText()).includes(label) && (await page.title()).startsWith(title) && (await overflow()) === 0);
+}
+ok('navigation: focus moves to the page content', (await page.evaluate(() => document.activeElement?.id)) === 'portal-main');
+await page.goBack();
+await wait(800);
+ok('navigation: browser back', (await page.evaluate(() => location.pathname)) === '/portal/medications' && (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'medications');
+await page.goForward();
+await wait(800);
+ok('navigation: browser forward', (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'profile');
+await page.goto(`${base}/portal/labs`);
+await wait(1200);
+ok('navigation: deep link', (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'labs');
+await page.goto(`${base}/portal/nothing`);
+await wait(1000);
+ok('navigation: unknown page shows the 404 view', /Nothing at this address/.test(await text('h1')));
+await page.click('a:has-text("Open the patient portal")');
+await wait(1800);
+ok('navigation: 404 links back to the portal', (await page.getAttribute('[data-testid="portal"]', 'data-page')) === 'overview');
+await page.click('aside a[aria-label="Vitalora, back to the website"]');
+await wait(1900);
+ok('navigation: the logo returns to the website', (await page.evaluate(() => location.pathname)) === '/' && (await count('#top')) === 1);
+
+await t.finish('portal desktop');

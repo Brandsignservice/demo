@@ -1,0 +1,351 @@
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import 'tailwindcss';
+
+@theme {
+  /* The house palette: ivory paper, bordeaux, noir and a single champagne thread. */
+  --color-ivory: #f6f0e7;
+  --color-paper: #fbf8f2;
+  --color-shell: #efe4d8;
+  --color-sand: #dfd1bf;
+  --color-bordeaux: #4a0f1a;
+  --color-bordeaux-deep: #2f070e;
+  --color-wine: #6e1a28;
+  --color-noir: #0d0a0a;
+  --color-ink: #1c1516;
+  --color-smoke: #6d615d;
+  --color-mist: #a79b93;
+  --color-champagne: #c6a672;
+  --color-champagne-light: #e4d2ab;
+
+  --font-display: 'Bodoni Moda Variable', 'Bodoni 72', 'Didot', 'Playfair Display', 'Times New Roman', serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+
+  --ease-couture: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-bordeaux) transparent;
+  }
+  html.scroll-locked,
+  html.scroll-locked body {
+    overflow: hidden;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    line-height: 1.6;
+  }
+  ::selection {
+    background: var(--color-bordeaux);
+    color: var(--color-ivory);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-champagne);
+    outline-offset: 3px;
+  }
+  button,
+  [role='button'],
+  a,
+  label,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: currentColor;
+    opacity: 0.45;
+  }
+}
+
+/* Page gutter. Editorial pages keep a generous outer margin at every size. */
+@utility gutter {
+  padding-inline: clamp(1.25rem, 4.2vw, 4.5rem);
+}
+
+@layer components {
+  /* Didone display type. Optical sizing gives hairline serifs at poster sizes. */
+  .display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+  .serif {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+  .serif-i {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+
+  /* Small tracked capitals for labels, navigation and prices. */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .label-sm {
+    font-family: var(--font-sans);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .body {
+    font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+    line-height: 1.7;
+    font-weight: 380;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Line-mask used by the text reveals: children rise from below the baseline. */
+  .mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .mask > * {
+    display: block;
+    will-change: transform;
+  }
+
+  /* The arch: the house silhouette used for frames and dividers. */
+  .arch {
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+  }
+
+  /* Underline that draws itself from the left and leaves to the right. */
+  .draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.7s var(--ease-couture);
+    padding-bottom: 0.2em;
+  }
+  .draw:hover,
+  .draw:focus-visible,
+  .group:hover .draw,
+  .draw[aria-current='page'] {
+    background-position: 0% 100%;
+    background-size: 100% 1px;
+  }
+  .drawn {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0% 100%;
+    background-size: 100% 1px;
+    transition: background-size 0.7s var(--ease-couture);
+    padding-bottom: 0.25em;
+  }
+  .drawn:hover,
+  .drawn:focus-visible {
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+  }
+
+  /* Buttons */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    min-height: 3.25rem;
+    padding: 0 1.9rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 550;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.6s var(--ease-couture), border-color 0.6s var(--ease-couture), opacity 0.3s;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translateY(101%);
+    transition: transform 0.6s var(--ease-couture);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+  }
+  .btn-solid {
+    background: var(--color-bordeaux);
+    color: var(--color-ivory);
+  }
+  .btn-solid::before {
+    background: var(--color-noir);
+  }
+  .btn-ivory {
+    background: var(--color-ivory);
+    color: var(--color-bordeaux);
+  }
+  .btn-ivory::before {
+    background: var(--color-champagne-light);
+  }
+  .btn-line {
+    border: 1px solid currentColor;
+    color: inherit;
+  }
+  .btn-line::before {
+    background: var(--btn-fill, var(--color-bordeaux));
+  }
+  .btn-line:hover,
+  .btn-line:focus-visible {
+    color: var(--btn-ink, var(--color-ivory));
+    border-color: var(--btn-fill, var(--color-bordeaux));
+  }
+
+  /* Form field with a single hairline. */
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    border-radius: 0;
+    padding: 0.9rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+    line-height: 1.3;
+    color: inherit;
+    outline: none;
+    transition: border-color 0.4s;
+  }
+  .field:focus-visible {
+    border-color: var(--color-champagne);
+    outline: none;
+  }
+
+  /* Hide scrollbars on horizontal rails while keeping them scrollable. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hairline {
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    opacity: 0.18;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .btn::before,
+  .draw,
+  .drawn {
+    transition-duration: 0.001ms !important;
+  }
+}
